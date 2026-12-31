@@ -20,7 +20,7 @@ content:
     mode: query
     query: |-
       Orders
-      	.include(p => [p.customer, p.lineItems.include(q => q.part)])
+      	.include(p => [p.customer, p.lineItems.include(q => q.part.include(r => r.partSupps.include(s => s.supplier)))])
     options: |-
       {
         "trace": true
@@ -37,12 +37,18 @@ content:
         - entity: Parts
           from: LineItems
           relation: part
+        - entity: PartSupps
+          from: Parts
+          relation: partSupps
+        - entity: Suppliers
+          from: PartSupps
+          relation: supplier
       entities: {}
       page:
         number: ""
         size: ""
     createdAt: 2026-12-25T20:26:48.247Z
-    updatedAt: 2026-12-26T16:51:07.609Z
+    updatedAt: 2026-12-31T02:02:57.377Z
   - type: performanceTest
     name: Test
     id: 3a2f2dec-ca21-4811-b1cd-0522a22adcae
@@ -68,3 +74,10 @@ content:
                   times: 1000
     createdAt: 2026-12-25T21:54:08.525Z
     updatedAt: 2026-12-26T16:51:03.947Z
+  - type: query
+    name: Orders
+    id: 6d92dac7-0cf9-4b8b-b9e7-d65c108b6279
+    mode: query
+    query: Orders
+    createdAt: 2026-12-31T02:08:52.036Z
+    updatedAt: 2026-12-31T02:10:54.556Z
