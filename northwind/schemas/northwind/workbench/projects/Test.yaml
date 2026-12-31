@@ -1,0 +1,44 @@
+name: Test
+id: 6f023fb5-a5c0-4604-aeda-0d8bcefbe4f5
+createdAt: 2026-12-31T03:04:07.364Z
+updatedAt: 2026-12-31T03:04:07.364Z
+content:
+  - type: query
+    name: Orders
+    id: 12fcec12-73ba-4c38-bc6a-4e3960acfbee
+    mode: query
+    query: |-
+      Orders
+      	.include(p => [p.customer, p.employee, p.details.include(q => q.product.include(r => [r.category, r.supplier]))])
+    options: |-
+      {
+        "stage": "cqrs",
+        "trace": true
+      }
+    wizard:
+      root: Orders
+      tables:
+        - entity: Customers
+          from: Orders
+          relation: customer
+        - entity: Employees
+          from: Orders
+          relation: employee
+        - entity: Orders.details
+          from: Orders
+          relation: details
+        - entity: Products
+          from: Orders.details
+          relation: product
+        - entity: Categories
+          from: Products
+          relation: category
+        - entity: Suppliers
+          from: Products
+          relation: supplier
+      entities: {}
+      page:
+        number: ""
+        size: ""
+    createdAt: 2026-12-31T03:04:25.624Z
+    updatedAt: 2026-12-31T03:14:37.374Z

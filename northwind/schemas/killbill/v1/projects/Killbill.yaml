@@ -1,0 +1,432 @@
+name: Killbill
+description: Sample queries for the Kill Bill database, version 0.24.0
+content:
+  - name: Accounts
+    type: folder
+    content:
+      - name: subscriptionsToBill
+        type: query
+        description: The subscriptions whose charged-through period has already ended
+        signature: killbill.subscriptionsToBill(today:string)
+        body: |-
+          killbillSubscriptions
+            .filter(p => p.chargedThroughDate < today)
+            .map(p => { id: p.id, externalKey: p.externalKey, category: p.category, chargedThroughDate: p.chargedThroughDate })
+            .sort(p => p.chargedThroughDate)
+      - name: accounts
+        type: query
+        description: The accounts, paginated, newest first
+        signature: killbill.accounts(page:integer, size:integer)
+        body: |-
+          killbillAccounts
+            .map(p => { id: p.id, externalKey: p.externalKey, name: p.name, email: p.email, currency: p.currency, country: p.country, createdDate: p.createdDate })
+            .sort(p => [desc(p.createdDate), p.recordId])
+            .page(page, size)
+      - name: account
+        type: query
+        description: An account, with its states, bundles and custom fields
+        signature: killbill.account(recordId:integer)
+        body: |-
+          killbillAccounts
+            .filter(p => p.recordId == recordId)
+            .include(p => [
+              p.blockingStates.map(c => { recordId: c.recordId, type: c.type, state: c.state, effectiveDate: c.effectiveDate, createdDate: c.createdDate }),
+              p.bundlesByAccountRecord.map(c => { recordId: c.recordId, originalCreatedDate: c.originalCreatedDate, createdDate: c.createdDate, id: c.id, externalKey: c.externalKey }),
+              p.customFields.map(c => { recordId: c.recordId, fieldName: c.fieldName, objectType: c.objectType, createdDate: c.createdDate, updatedDate: c.updatedDate })
+            ])
+            .map(p => { recordId: p.recordId, name: p.name, currency: p.currency, locale: p.locale, country: p.country, email: p.email, referenceTime: p.referenceTime, createdDate: p.createdDate, id: p.id, externalKey: p.externalKey, firstNameLength: p.firstNameLength, billingCycleDayLocal: p.billingCycleDayLocal, parentAccountId: p.parentAccountId, isPaymentDelegatedToParent: p.isPaymentDelegatedToParent })
+      - name: searchAccounts
+        type: query
+        description: The accounts whose name, email or `externalKey` contains a text
+        signature: killbill.searchAccounts(text:string)
+        body: |-
+          killbillAccounts
+            .filter(p => like(lower(p.name), lower(concat("%", text, "%"))) || like(lower(p.email), lower(concat("%", text, "%"))) || like(lower(p.externalKey), lower(concat("%", text, "%"))))
+            .map(p => { id: p.id, externalKey: p.externalKey, name: p.name, email: p.email, currency: p.currency, country: p.country, createdDate: p.createdDate })
+            .sort(p => p.name)
+            .page(1, 100)
+      - name: accountsByCurrency
+        type: query
+        description: How many accounts there are per currency
+        signature: killbill.accountsByCurrency()
+        body: |-
+          killbillAccounts
+            .map(p => { currency: p.currency, total: count(1) })
+            .sort(p => [desc(p.total), p.currency])
+      - name: accountsBetween
+        type: query
+        description: The accounts between two dates, by `createdDate`
+        signature: killbill.accountsBetween(from:string, to:string, page:integer, size:integer)
+        body: |-
+          killbillAccounts
+            .filter(p => p.createdDate >= from && p.createdDate < to)
+            .map(p => { id: p.id, externalKey: p.externalKey, name: p.name, email: p.email, currency: p.currency, country: p.country, createdDate: p.createdDate })
+            .sort(p => [desc(p.createdDate), p.recordId])
+            .page(page, size)
+      - name: bundles
+        type: query
+        description: The bundles, with their account, paginated, newest first
+        signature: killbill.bundles(page:integer, size:integer)
+        body: |-
+          killbillBundles
+            .map(p => { id: p.id, externalKey: p.externalKey, accountId: p.accountId, createdDate: p.createdDate, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.createdDate), p.recordId])
+            .page(page, size)
+      - name: bundle
+        type: query
+        description: A bundle, with its main data
+        signature: killbill.bundle(recordId:integer)
+        body: |-
+          killbillBundles
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, originalCreatedDate: p.originalCreatedDate, createdDate: p.createdDate, id: p.id, externalKey: p.externalKey, lastSysUpdateDate: p.lastSysUpdateDate, createdBy: p.createdBy, updatedBy: p.updatedBy, updatedDate: p.updatedDate, accountRecord: p.accountRecord.name })
+      - name: searchBundles
+        type: query
+        description: The bundles whose `externalKey` contains a text
+        signature: killbill.searchBundles(text:string)
+        body: |-
+          killbillBundles
+            .filter(p => like(lower(p.externalKey), lower(concat("%", text, "%"))))
+            .map(p => { id: p.id, externalKey: p.externalKey, accountId: p.accountId, createdDate: p.createdDate, accountRecord: p.accountRecord.name })
+            .sort(p => p.id)
+            .page(1, 100)
+      - name: bundlesOfAccountRecord
+        type: query
+        description: The bundles of an account (`accountRecord`)
+        signature: killbill.bundlesOfAccountRecord(accountRecordId:integer, page:integer, size:integer)
+        body: |-
+          killbillBundles
+            .filter(p => p.accountRecordId == accountRecordId)
+            .map(p => { id: p.id, externalKey: p.externalKey, accountId: p.accountId, createdDate: p.createdDate })
+            .sort(p => [desc(p.createdDate), p.recordId])
+            .page(page, size)
+      - name: bundlesBetween
+        type: query
+        description: The bundles between two dates, by `createdDate`
+        signature: killbill.bundlesBetween(from:string, to:string, page:integer, size:integer)
+        body: |-
+          killbillBundles
+            .filter(p => p.createdDate >= from && p.createdDate < to)
+            .map(p => { id: p.id, externalKey: p.externalKey, accountId: p.accountId, createdDate: p.createdDate, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.createdDate), p.recordId])
+            .page(page, size)
+      - name: subscriptions
+        type: query
+        description: The subscriptions, with their account, paginated, newest first
+        signature: killbill.subscriptions(page:integer, size:integer)
+        body: |-
+          killbillSubscriptions
+            .map(p => { id: p.id, bundleId: p.bundleId, externalKey: p.externalKey, category: p.category, startDate: p.startDate, chargedThroughDate: p.chargedThroughDate, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.startDate), p.recordId])
+            .page(page, size)
+      - name: subscription
+        type: query
+        description: A subscription, with its main data
+        signature: killbill.subscription(recordId:integer)
+        body: |-
+          killbillSubscriptions
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, category: p.category, startDate: p.startDate, createdDate: p.createdDate, id: p.id, externalKey: p.externalKey, bundleStartDate: p.bundleStartDate, chargedThroughDate: p.chargedThroughDate, migrated: p.migrated, createdBy: p.createdBy, updatedBy: p.updatedBy, updatedDate: p.updatedDate, accountRecord: p.accountRecord.name })
+      - name: searchSubscriptions
+        type: query
+        description: The subscriptions whose `externalKey` contains a text
+        signature: killbill.searchSubscriptions(text:string)
+        body: |-
+          killbillSubscriptions
+            .filter(p => like(lower(p.externalKey), lower(concat("%", text, "%"))))
+            .map(p => { id: p.id, bundleId: p.bundleId, externalKey: p.externalKey, category: p.category, startDate: p.startDate, chargedThroughDate: p.chargedThroughDate, accountRecord: p.accountRecord.name })
+            .sort(p => p.id)
+            .page(1, 100)
+      - name: subscriptionsByCategory
+        type: query
+        description: How many subscriptions there are per category
+        signature: killbill.subscriptionsByCategory()
+        body: |-
+          killbillSubscriptions
+            .map(p => { category: p.category, total: count(1) })
+            .sort(p => [desc(p.total), p.category])
+      - name: subscriptionsOfAccountRecord
+        type: query
+        description: The subscriptions of an account (`accountRecord`)
+        signature: killbill.subscriptionsOfAccountRecord(accountRecordId:integer, page:integer, size:integer)
+        body: |-
+          killbillSubscriptions
+            .filter(p => p.accountRecordId == accountRecordId)
+            .map(p => { id: p.id, bundleId: p.bundleId, externalKey: p.externalKey, category: p.category, startDate: p.startDate, chargedThroughDate: p.chargedThroughDate })
+            .sort(p => [desc(p.startDate), p.recordId])
+            .page(page, size)
+      - name: subscriptionsBetween
+        type: query
+        description: The subscriptions between two dates, by `startDate`
+        signature: killbill.subscriptionsBetween(from:string, to:string, page:integer, size:integer)
+        body: |-
+          killbillSubscriptions
+            .filter(p => p.startDate >= from && p.startDate < to)
+            .map(p => { id: p.id, bundleId: p.bundleId, externalKey: p.externalKey, category: p.category, startDate: p.startDate, chargedThroughDate: p.chargedThroughDate, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.startDate), p.recordId])
+            .page(page, size)
+  - name: Billing
+    type: folder
+    content:
+      - name: revenuePerPlan
+        type: query
+        description: The amount invoiced by plan and currency
+        signature: killbill.revenuePerPlan()
+        body: |-
+          killbillInvoiceItems
+            .filter(p => p.type == "RECURRING")
+            .map(p => { planName: p.planName, currency: p.currency, items: count(1), totalAmount: sum(p.amount) })
+            .sort(p => desc(p.totalAmount))
+      - name: invoices
+        type: query
+        description: The invoices, with their account, paginated, newest first
+        signature: killbill.invoices(page:integer, size:integer)
+        body: |-
+          killbillInvoices
+            .map(p => { id: p.id, accountId: p.accountId, invoiceDate: p.invoiceDate, targetDate: p.targetDate, currency: p.currency, status: p.status, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.invoiceDate), p.recordId])
+            .page(page, size)
+      - name: invoice
+        type: query
+        description: An invoice, with its main data
+        signature: killbill.invoice(recordId:integer)
+        body: |-
+          killbillInvoices
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, currency: p.currency, status: p.status, invoiceDate: p.invoiceDate, createdDate: p.createdDate, id: p.id, targetDate: p.targetDate, migrated: p.migrated, parentInvoice: p.parentInvoice, grpId: p.grpId, createdBy: p.createdBy, accountRecord: p.accountRecord.name })
+      - name: invoicesByStatus
+        type: query
+        description: How many invoices there are per status
+        signature: killbill.invoicesByStatus()
+        body: |-
+          killbillInvoices
+            .map(p => { status: p.status, total: count(1) })
+            .sort(p => [desc(p.total), p.status])
+      - name: invoiceItems
+        type: query
+        description: The invoice items, with their account, paginated, newest first
+        signature: killbill.invoiceItems(page:integer, size:integer)
+        body: |-
+          killbillInvoiceItems
+            .map(p => { id: p.id, invoiceId: p.invoiceId, type: p.type, description: p.description, planName: p.planName, startDate: p.startDate, endDate: p.endDate, amount: p.amount, currency: p.currency, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.startDate), p.recordId])
+            .page(page, size)
+      - name: invoiceItem
+        type: query
+        description: An invoice item, with its main data
+        signature: killbill.invoiceItem(recordId:integer)
+        body: |-
+          killbillInvoiceItems
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, description: p.description, type: p.type, currency: p.currency, amount: p.amount, quantity: p.quantity, startDate: p.startDate, createdDate: p.createdDate, endDate: p.endDate, id: p.id, childAccountId: p.childAccountId, productName: p.productName, planName: p.planName, phaseName: p.phaseName, accountRecord: p.accountRecord.name })
+      - name: searchInvoiceItems
+        type: query
+        description: The invoice items whose description or `planName` contains a text
+        signature: killbill.searchInvoiceItems(text:string)
+        body: |-
+          killbillInvoiceItems
+            .filter(p => like(lower(p.description), lower(concat("%", text, "%"))) || like(lower(p.planName), lower(concat("%", text, "%"))))
+            .map(p => { id: p.id, invoiceId: p.invoiceId, type: p.type, description: p.description, planName: p.planName, startDate: p.startDate, endDate: p.endDate, amount: p.amount, currency: p.currency, accountRecord: p.accountRecord.name })
+            .sort(p => p.description)
+            .page(1, 100)
+      - name: invoiceItemsByType
+        type: query
+        description: How many invoice items there are per type
+        signature: killbill.invoiceItemsByType()
+        body: |-
+          killbillInvoiceItems
+            .map(p => { type: p.type, total: count(1) })
+            .sort(p => [desc(p.total), p.type])
+  - name: Payments
+    type: folder
+    content:
+      - name: failedTransactions
+        type: query
+        description: The transactions declined since a date, with the gateway's error
+        signature: killbill.failedTransactions(since:string)
+        body: |-
+          killbillPaymentTransactions
+            .filter(p => p.transactionStatus != "SUCCESS" && p.effectiveDate >= since)
+            .map(p => { id: p.id, transactionType: p.transactionType, transactionStatus: p.transactionStatus, amount: p.amount, currency: p.currency, gatewayErrorCode: p.gatewayErrorCode, gatewayErrorMsg: p.gatewayErrorMsg, effectiveDate: p.effectiveDate })
+            .sort(p => desc(p.effectiveDate))
+      - name: payments
+        type: query
+        description: The payments, with their account, paginated, newest first
+        signature: killbill.payments(page:integer, size:integer)
+        body: |-
+          killbillPayments
+            .map(p => { id: p.id, accountId: p.accountId, externalKey: p.externalKey, stateName: p.stateName, createdDate: p.createdDate, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.createdDate), p.recordId])
+            .page(page, size)
+      - name: payment
+        type: query
+        description: A payment, with its main data
+        signature: killbill.payment(recordId:integer)
+        body: |-
+          killbillPayments
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, stateName: p.stateName, createdDate: p.createdDate, updatedDate: p.updatedDate, id: p.id, externalKey: p.externalKey, lastSuccessStateName: p.lastSuccessStateName, createdBy: p.createdBy, updatedBy: p.updatedBy, accountRecord: p.accountRecord.name })
+      - name: searchPayments
+        type: query
+        description: The payments whose `externalKey` contains a text
+        signature: killbill.searchPayments(text:string)
+        body: |-
+          killbillPayments
+            .filter(p => like(lower(p.externalKey), lower(concat("%", text, "%"))))
+            .map(p => { id: p.id, accountId: p.accountId, externalKey: p.externalKey, stateName: p.stateName, createdDate: p.createdDate, accountRecord: p.accountRecord.name })
+            .sort(p => p.stateName)
+            .page(1, 100)
+      - name: paymentsByStateName
+        type: query
+        description: How many payments there are per `stateName`
+        signature: killbill.paymentsByStateName()
+        body: |-
+          killbillPayments
+            .map(p => { stateName: p.stateName, total: count(1) })
+            .sort(p => [desc(p.total), p.stateName])
+      - name: paymentTransactions
+        type: query
+        description: The transactions, with their account, paginated, newest first
+        signature: killbill.paymentTransactions(page:integer, size:integer)
+        body: |-
+          killbillPaymentTransactions
+            .map(p => { id: p.id, paymentId: p.paymentId, transactionType: p.transactionType, transactionStatus: p.transactionStatus, amount: p.amount, currency: p.currency, effectiveDate: p.effectiveDate, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.effectiveDate), p.recordId])
+            .page(page, size)
+      - name: paymentTransaction
+        type: query
+        description: A transaction, with its main data
+        signature: killbill.paymentTransaction(recordId:integer)
+        body: |-
+          killbillPaymentTransactions
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, gatewayErrorCode: p.gatewayErrorCode, transactionType: p.transactionType, transactionStatus: p.transactionStatus, currency: p.currency, processedCurrency: p.processedCurrency, amount: p.amount, effectiveDate: p.effectiveDate, createdDate: p.createdDate, processedAmount: p.processedAmount, id: p.id, attemptId: p.attemptId, transactionExternalKey: p.transactionExternalKey, createdBy: p.createdBy, accountRecord: p.accountRecord.name })
+      - name: searchPaymentTransactions
+        type: query
+        description: The transactions whose `transactionExternalKey` contains a text
+        signature: killbill.searchPaymentTransactions(text:string)
+        body: |-
+          killbillPaymentTransactions
+            .filter(p => like(lower(p.transactionExternalKey), lower(concat("%", text, "%"))))
+            .map(p => { id: p.id, paymentId: p.paymentId, transactionType: p.transactionType, transactionStatus: p.transactionStatus, amount: p.amount, currency: p.currency, effectiveDate: p.effectiveDate, accountRecord: p.accountRecord.name })
+            .sort(p => p.id)
+            .page(1, 100)
+      - name: paymentTransactionsByTransactionType
+        type: query
+        description: How many transactions there are per `transactionType`
+        signature: killbill.paymentTransactionsByTransactionType()
+        body: |-
+          killbillPaymentTransactions
+            .map(p => { transactionType: p.transactionType, total: count(1) })
+            .sort(p => [desc(p.total), p.transactionType])
+      - name: paymentMethods
+        type: query
+        description: The payment methods, with their account, paginated, newest first
+        signature: killbill.paymentMethods(page:integer, size:integer)
+        body: |-
+          killbillPaymentMethods
+            .map(p => { id: p.id, accountId: p.accountId, pluginName: p.pluginName, isActive: p.isActive, createdDate: p.createdDate, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.createdDate), p.recordId])
+            .page(page, size)
+      - name: paymentMethod
+        type: query
+        description: A payment method, with its main data
+        signature: killbill.paymentMethod(recordId:integer)
+        body: |-
+          killbillPaymentMethods
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, pluginName: p.pluginName, createdDate: p.createdDate, updatedDate: p.updatedDate, isActive: p.isActive, id: p.id, externalKey: p.externalKey, createdBy: p.createdBy, updatedBy: p.updatedBy, accountRecord: p.accountRecord.name })
+      - name: searchPaymentMethods
+        type: query
+        description: The payment methods whose `pluginName` contains a text
+        signature: killbill.searchPaymentMethods(text:string)
+        body: |-
+          killbillPaymentMethods
+            .filter(p => like(lower(p.pluginName), lower(concat("%", text, "%"))))
+            .map(p => { id: p.id, accountId: p.accountId, pluginName: p.pluginName, isActive: p.isActive, createdDate: p.createdDate, accountRecord: p.accountRecord.name })
+            .sort(p => p.pluginName)
+            .page(1, 100)
+      - name: paymentMethodsByPluginName
+        type: query
+        description: How many payment methods there are per `pluginName`
+        signature: killbill.paymentMethodsByPluginName()
+        body: |-
+          killbillPaymentMethods
+            .map(p => { pluginName: p.pluginName, total: count(1) })
+            .sort(p => [desc(p.total), p.pluginName])
+  - name: Added data
+    type: folder
+    content:
+      - name: tagDefinitions
+        type: query
+        description: The tags, paginated
+        signature: killbill.tagDefinitions(page:integer, size:integer)
+        body: |-
+          killbillTagDefinitions
+            .map(p => { id: p.id, name: p.name, description: p.description, isActive: p.isActive })
+            .sort(p => p.name)
+            .page(page, size)
+      - name: tagDefinition
+        type: query
+        description: A tag, with its main data
+        signature: killbill.tagDefinition(recordId:integer)
+        body: |-
+          killbillTagDefinitions
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, name: p.name, createdDate: p.createdDate, updatedDate: p.updatedDate, isActive: p.isActive, id: p.id, applicableObjectTypes: p.applicableObjectTypes, description: p.description, createdBy: p.createdBy, updatedBy: p.updatedBy })
+      - name: customFields
+        type: query
+        description: The custom fields, with their account, paginated
+        signature: killbill.customFields(page:integer, size:integer)
+        body: |-
+          killbillCustomFields
+            .map(p => { id: p.id, objectId: p.objectId, objectType: p.objectType, fieldName: p.fieldName, fieldValue: p.fieldValue, accountRecord: p.accountRecord.name })
+            .sort(p => p.fieldName)
+            .page(page, size)
+      - name: customField
+        type: query
+        description: A custom field, with its main data
+        signature: killbill.customField(recordId:integer)
+        body: |-
+          killbillCustomFields
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, fieldName: p.fieldName, objectType: p.objectType, createdDate: p.createdDate, updatedDate: p.updatedDate, isActive: p.isActive, id: p.id, objectId: p.objectId, fieldValue: p.fieldValue, createdBy: p.createdBy, updatedBy: p.updatedBy, accountRecord: p.accountRecord.name })
+      - name: blockingStates
+        type: query
+        description: The statuses, with their account, paginated, newest first
+        signature: killbill.blockingStates(page:integer, size:integer)
+        body: |-
+          killbillBlockingStates
+            .map(p => { recordId: p.recordId, type: p.type, state: p.state, effectiveDate: p.effectiveDate, createdDate: p.createdDate, isActive: p.isActive, id: p.id, blockableId: p.blockableId, service: p.service, accountRecord: p.accountRecord.name })
+            .sort(p => [desc(p.createdDate), p.recordId])
+            .page(page, size)
+      - name: blockingState
+        type: query
+        description: A status, with its main data
+        signature: killbill.blockingState(recordId:integer)
+        body: |-
+          killbillBlockingStates
+            .filter(p => p.recordId == recordId)
+            .map(p => { recordId: p.recordId, type: p.type, state: p.state, effectiveDate: p.effectiveDate, createdDate: p.createdDate, isActive: p.isActive, id: p.id, blockableId: p.blockableId, service: p.service, blockChange: p.blockChange, blockEntitlement: p.blockEntitlement, blockBilling: p.blockBilling, createdBy: p.createdBy, updatedDate: p.updatedDate, accountRecord: p.accountRecord.name })
+      - name: tenants
+        type: query
+        description: The tenants of the installation, paginated, newest first
+        signature: killbill.tenants(page:integer, size:integer)
+        body: |-
+          killbillTenants
+            .map(p => { id: p.id, externalKey: p.externalKey, createdDate: p.createdDate })
+            .sort(p => [desc(p.createdDate), p.recordId])
+            .page(page, size)
+      - name: tenant
+        type: query
+        description: A tenant of the installation, with its accounts, states and bundles
+        signature: killbill.tenant(recordId:integer)
+        body: |-
+          killbillTenants
+            .filter(p => p.recordId == recordId)
+            .include(p => [
+              p.accounts.map(c => { recordId: c.recordId, name: c.name, currency: c.currency, locale: c.locale, country: c.country }),
+              p.blockingStates.map(c => { recordId: c.recordId, type: c.type, state: c.state, effectiveDate: c.effectiveDate, createdDate: c.createdDate }),
+              p.bundles.map(c => { recordId: c.recordId, originalCreatedDate: c.originalCreatedDate, createdDate: c.createdDate, id: c.id, externalKey: c.externalKey })
+            ])
+            .map(p => { recordId: p.recordId, createdDate: p.createdDate, updatedDate: p.updatedDate, id: p.id, externalKey: p.externalKey, createdBy: p.createdBy, updatedBy: p.updatedBy })

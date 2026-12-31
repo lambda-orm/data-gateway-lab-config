@@ -1,0 +1,27 @@
+projects: []
+content:
+  - type: query
+    name: Order
+    id: 102b8c73-80bd-45fa-9cad-5c755f5011df
+    mode: query
+    query: |-
+      killbillInvoices
+      	.include(p => [p.account, p.invoiceItems, p.invoicePayments])
+    wizard:
+      root: killbillInvoices
+      tables:
+        - entity: killbillAccounts
+          from: killbillInvoices
+          relation: account
+        - entity: killbillInvoiceItems
+          from: killbillInvoices
+          relation: invoiceItems
+        - entity: killbillInvoicePayments
+          from: killbillInvoices
+          relation: invoicePayments
+      entities: {}
+      page:
+        number: ""
+        size: ""
+    createdAt: 2026-12-31T03:21:12.785Z
+    updatedAt: 2026-12-31T03:24:57.667Z

@@ -1,0 +1,4 @@
+projects:
+  - name: Test
+    file: projects/Test.yaml
+content: []

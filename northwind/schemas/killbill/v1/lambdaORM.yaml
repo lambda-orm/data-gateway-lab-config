@@ -1,0 +1,3748 @@
+# A schema of λORM: https://lambda-orm.github.io/wiki/schema/SchemaDefinition/
+name: killbill
+domain:
+  entities:
+    - name: killbillAccountEmailHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: email
+          pii: email
+          length: 128
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: accountEmailHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: accountEmailHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: accountEmailHistoriesByAccountRecord
+      indexes:
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: accountEmailTargetRecordId
+          fields: [targetRecordId]
+    - name: killbillAccountEmails
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: email
+          pii: email
+          length: 128
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: accountEmails
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: accountEmails
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: accountEmailsByAccountRecord
+      indexes:
+        - name: accountEmailAccountIdEmail
+          fields: [accountId, email]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: accountEmailId
+          fields: [id]
+          unique: true
+    - name: killbillAccountHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: email
+          pii: email
+          length: 128
+        - name: name
+          length: 100
+        - name: firstNameLength
+          type: integer
+        - name: currency
+          length: 3
+        - name: billingCycleDayLocal
+          type: integer
+        - name: parentAccountId
+          length: 36
+        - name: isPaymentDelegatedToParent
+          type: boolean
+          default: 'false'
+        - name: paymentMethodId
+          length: 36
+        - name: referenceTime
+          type: dateTime
+          required: true
+        - name: timeZone
+          length: 50
+          required: true
+        - name: locale
+          length: 5
+        - name: address1
+          length: 100
+        - name: address2
+          length: 100
+        - name: companyName
+          length: 50
+        - name: city
+          length: 50
+        - name: stateOrProvince
+          length: 50
+        - name: country
+          length: 50
+        - name: postalCode
+          length: 16
+        - name: phone
+          pii: phone
+          length: 25
+        - name: notes
+          length: 4096
+        - name: migrated
+          type: boolean
+          default: 'false'
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: paymentMethod
+          from: paymentMethodId
+          entity: killbillPaymentMethods
+          to: id
+          weak: true
+          target: accountHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: accountHistories
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillAccounts
+      description: The customers, with their currency and their billing day
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: email
+          pii: email
+          length: 128
+        - name: name
+          length: 100
+        - name: firstNameLength
+          type: integer
+        - name: currency
+          length: 3
+        - name: billingCycleDayLocal
+          type: integer
+        - name: parentAccountId
+          length: 36
+        - name: isPaymentDelegatedToParent
+          type: boolean
+          default: 'false'
+        - name: paymentMethodId
+          length: 36
+        - name: referenceTime
+          type: dateTime
+          required: true
+        - name: timeZone
+          length: 50
+          required: true
+        - name: locale
+          length: 5
+        - name: address1
+          length: 100
+        - name: address2
+          length: 100
+        - name: companyName
+          length: 50
+        - name: city
+          length: 50
+        - name: stateOrProvince
+          length: 50
+        - name: country
+          length: 50
+        - name: postalCode
+          length: 16
+        - name: phone
+          pii: phone
+          length: 25
+        - name: notes
+          length: 4096
+        - name: migrated
+          type: boolean
+          default: 'false'
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: updatedBy
+          length: 50
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: paymentMethod
+          from: paymentMethodId
+          entity: killbillPaymentMethods
+          to: id
+          weak: true
+          target: accounts
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: accounts
+      indexes:
+        - name: companyNameTenantRecordId
+          fields: [companyName, tenantRecordId]
+        - name: emailTenantRecordId
+          fields: [email, tenantRecordId]
+        - name: nameTenantRecordId
+          fields: [name, tenantRecordId]
+        - name: parents
+          fields: [parentAccountId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+        - name: externalKey
+          fields: [externalKey, tenantRecordId]
+          unique: true
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillAuditLog
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: tableName
+          length: 50
+          required: true
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: reasonCode
+          length: 255
+        - name: comments
+          length: 255
+        - name: userToken
+          length: 36
+        - name: accountRecordId
+          type: integer
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: auditLog
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: auditLog
+      indexes:
+        - name: fetchTargetRecordId
+          fields: [tableName, targetRecordId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: userName
+          fields: [createdBy]
+        - name: viaHistory
+          fields: [targetRecordId, tableName, tenantRecordId]
+    - name: killbillBlockingStateHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: blockableId
+          length: 36
+          required: true
+        - name: type
+          length: 20
+          required: true
+        - name: state
+          length: 50
+          required: true
+        - name: service
+          length: 20
+          required: true
+        - name: blockChange
+          type: boolean
+          required: true
+        - name: blockEntitlement
+          type: boolean
+          required: true
+        - name: blockBilling
+          type: boolean
+          required: true
+        - name: effectiveDate
+          type: dateTime
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: updatedBy
+          length: 50
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: blockingStateHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: blockingStateHistories
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillBlockingStates
+      description: The pauses and the blocks of an account, a bundle or a subscription, and what they stop
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: blockableId
+          length: 36
+          required: true
+        - name: type
+          length: 20
+          required: true
+        - name: state
+          length: 50
+          required: true
+        - name: service
+          length: 20
+          required: true
+        - name: blockChange
+          type: boolean
+          required: true
+        - name: blockEntitlement
+          type: boolean
+          required: true
+        - name: blockBilling
+          type: boolean
+          required: true
+        - name: effectiveDate
+          type: dateTime
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: updatedBy
+          length: 50
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: blockingStates
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: blockingStates
+      indexes:
+        - name: id
+          fields: [blockableId]
+        - name: idReal
+          fields: [id]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+    - name: killbillBundleHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: lastSysUpdateDate
+          type: dateTime
+        - name: originalCreatedDate
+          type: dateTime
+          required: true
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: bundleHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: bundleHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: bundleHistoriesByAccountRecord
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillBundles
+      description: 'The groups of subscriptions of an account: a base one and its add-ons'
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: lastSysUpdateDate
+          type: dateTime
+        - name: originalCreatedDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: bundles
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: bundles
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: bundlesByAccountRecord
+      indexes:
+        - name: account
+          fields: [accountId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: externalKey
+          fields: [externalKey, tenantRecordId]
+          unique: true
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillBusEvents
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: className
+          length: 128
+          required: true
+        - name: eventJson
+          length: 2048
+          required: true
+        - name: userToken
+          length: 36
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: creatingOwner
+          length: 50
+          required: true
+        - name: processingOwner
+          length: 50
+        - name: processingAvailableDate
+          type: dateTime
+        - name: processingState
+          length: 14
+          default: '"AVAILABLE"'
+        - name: errorCount
+          type: integer
+          default: '0'
+        - name: searchKey1
+          type: integer
+        - name: searchKey2
+          type: integer
+      primaryKey: [recordId]
+      indexes:
+        - name: tenantAccountRecordId
+          fields: [searchKey2, searchKey1]
+        - name: idxBusWhere
+          fields: [processingState, processingOwner, processingAvailableDate]
+    - name: killbillBusEventsHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: className
+          length: 128
+          required: true
+        - name: eventJson
+          length: 2048
+          required: true
+        - name: userToken
+          length: 36
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: creatingOwner
+          length: 50
+          required: true
+        - name: processingOwner
+          length: 50
+        - name: processingAvailableDate
+          type: dateTime
+        - name: processingState
+          length: 14
+          default: '"AVAILABLE"'
+        - name: errorCount
+          type: integer
+          default: '0'
+        - name: searchKey1
+          type: integer
+        - name: searchKey2
+          type: integer
+      primaryKey: [recordId]
+      indexes:
+        - name: tenantAccountRecordId
+          fields: [searchKey2, searchKey1]
+    - name: killbillBusExtEvents
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: className
+          length: 128
+          required: true
+        - name: eventJson
+          type: text
+          required: true
+        - name: userToken
+          length: 36
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: creatingOwner
+          length: 50
+          required: true
+        - name: processingOwner
+          length: 50
+        - name: processingAvailableDate
+          type: dateTime
+        - name: processingState
+          length: 14
+          default: '"AVAILABLE"'
+        - name: errorCount
+          type: integer
+          default: '0'
+        - name: searchKey1
+          type: integer
+        - name: searchKey2
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      indexes:
+        - name: tenantAccountRecordId
+          fields: [searchKey2, searchKey1]
+        - name: idxBusExtWhere
+          fields: [processingState, processingOwner, processingAvailableDate]
+    - name: killbillBusExtEventsHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: className
+          length: 128
+          required: true
+        - name: eventJson
+          type: text
+          required: true
+        - name: userToken
+          length: 36
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: creatingOwner
+          length: 50
+          required: true
+        - name: processingOwner
+          length: 50
+        - name: processingAvailableDate
+          type: dateTime
+        - name: processingState
+          length: 14
+          default: '"AVAILABLE"'
+        - name: errorCount
+          type: integer
+          default: '0'
+        - name: searchKey1
+          type: integer
+        - name: searchKey2
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      indexes:
+        - name: tenantAccountRecordId
+          fields: [searchKey2, searchKey1]
+    - name: killbillCustomFieldHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: objectId
+          length: 36
+          required: true
+        - name: objectType
+          length: 30
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: fieldName
+          length: 64
+        - name: fieldValue
+          length: 255
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: customFieldHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: customFieldHistories
+      indexes:
+        - name: objectIdObjectType
+          fields: [objectId, objectType]
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+    - name: killbillCustomFields
+      description: The custom data of any object, by its type and id
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: objectId
+          length: 36
+          required: true
+        - name: objectType
+          length: 30
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: fieldName
+          length: 64
+          required: true
+        - name: fieldValue
+          length: 255
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+        - name: updatedDate
+          type: dateTime
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: customFields
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: customFields
+      indexes:
+        - name: nameValue
+          fields: [fieldName, fieldValue]
+        - name: objectIdObjectType
+          fields: [objectId, objectType]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillInvoiceBillingEvents
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: invoiceId
+          length: 36
+          required: true
+        - name: billingEvents
+          type: buffer
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: invoice
+          from: invoiceId
+          entity: killbillInvoices
+          to: id
+          weak: true
+          target: invoiceBillingEvents
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoiceBillingEvents
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoiceBillingEvents
+      indexes:
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: invoiceId
+          fields: [invoiceId]
+          unique: true
+    - name: killbillInvoiceHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: invoiceDate
+          type: date
+          required: true
+        - name: targetDate
+          type: date
+        - name: currency
+          length: 3
+          required: true
+        - name: status
+          length: 15
+          required: true
+          default: '"COMMITTED"'
+        - name: migrated
+          type: boolean
+          required: true
+        - name: parentInvoice
+          type: boolean
+          required: true
+          default: 'false'
+        - name: grpId
+          length: 36
+          required: true
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: invoiceHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoiceHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoiceHistoriesByAccountRecord
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillInvoiceItemHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: type
+          length: 24
+          required: true
+        - name: invoiceId
+          length: 36
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: childAccountId
+          length: 36
+        - name: bundleId
+          length: 36
+        - name: subscriptionId
+          length: 36
+        - name: description
+          length: 255
+        - name: productName
+          length: 255
+        - name: planName
+          length: 255
+        - name: phaseName
+          length: 255
+        - name: usageName
+          length: 255
+        - name: catalogEffectiveDate
+          type: dateTime
+        - name: startDate
+          type: date
+        - name: endDate
+          type: date
+        - name: amount
+          type: decimal
+          required: true
+        - name: rate
+          type: decimal
+        - name: currency
+          length: 3
+          required: true
+        - name: linkedItemId
+          length: 36
+        - name: quantity
+          type: decimal
+        - name: itemDetails
+          type: text
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: invoiceItemHistories
+        - name: bundle
+          from: bundleId
+          entity: killbillBundles
+          to: id
+          weak: true
+          target: invoiceItemHistories
+        - name: subscription
+          from: subscriptionId
+          entity: killbillSubscriptions
+          to: id
+          weak: true
+          target: invoiceItemHistories
+        - name: invoice
+          from: invoiceId
+          entity: killbillInvoices
+          to: id
+          weak: true
+          target: invoiceItemHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoiceItemHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoiceItemHistoriesByAccountRecord
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillInvoiceItems
+      description: 'The lines of the invoices: recurring, fixed, usage, taxes, credits and the rest, by type'
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: type
+          length: 24
+          required: true
+        - name: invoiceId
+          length: 36
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: childAccountId
+          length: 36
+        - name: bundleId
+          length: 36
+        - name: subscriptionId
+          length: 36
+        - name: description
+          length: 255
+        - name: productName
+          length: 255
+        - name: planName
+          length: 255
+        - name: phaseName
+          length: 255
+        - name: usageName
+          length: 255
+        - name: catalogEffectiveDate
+          type: dateTime
+        - name: startDate
+          type: date
+        - name: endDate
+          type: date
+        - name: amount
+          type: decimal
+          required: true
+        - name: rate
+          type: decimal
+        - name: currency
+          length: 3
+          required: true
+        - name: linkedItemId
+          length: 36
+        - name: quantity
+          type: decimal
+        - name: itemDetails
+          type: text
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: invoice
+          from: invoiceId
+          entity: killbillInvoices
+          to: id
+          weak: true
+          target: invoiceItems
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: invoiceItems
+        - name: bundle
+          from: bundleId
+          entity: killbillBundles
+          to: id
+          weak: true
+          target: invoiceItems
+        - name: subscription
+          from: subscriptionId
+          entity: killbillSubscriptions
+          to: id
+          weak: true
+          target: invoiceItems
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoiceItems
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoiceItemsByAccountRecord
+      indexes:
+        - name: accountId
+          fields: [accountId]
+        - name: invoiceId
+          fields: [invoiceId]
+        - name: linkedItemId
+          fields: [linkedItemId]
+        - name: subscriptionId
+          fields: [subscriptionId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillInvoiceParentChildrens
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: parentInvoiceId
+          length: 36
+          required: true
+        - name: childInvoiceId
+          length: 36
+          required: true
+        - name: childAccountId
+          length: 36
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoiceParentChildrens
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoiceParentChildrens
+      indexes:
+        - name: childInvoiceId
+          fields: [childInvoiceId]
+        - name: invoiceId
+          fields: [parentInvoiceId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillInvoicePaymentControlPluginAutoPayOffs
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: attemptId
+          length: 36
+          required: true
+        - name: paymentExternalKey
+          length: 255
+          required: true
+        - name: transactionExternalKey
+          length: 255
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: pluginName
+          length: 50
+          required: true
+        - name: paymentId
+          length: 36
+        - name: amount
+          type: decimal
+        - name: currency
+          length: 3
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: invoicePaymentControlPluginAutoPayOffs
+        - name: payment
+          from: paymentId
+          entity: killbillPayments
+          to: id
+          weak: true
+          target: invoicePaymentControlPluginAutoPayOffs
+      indexes:
+        - name: account
+          fields: [accountId]
+    - name: killbillInvoicePaymentHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: type
+          length: 24
+          required: true
+        - name: invoiceId
+          length: 36
+          required: true
+        - name: paymentId
+          length: 36
+        - name: paymentDate
+          type: dateTime
+          required: true
+        - name: amount
+          type: decimal
+          required: true
+        - name: currency
+          length: 3
+          required: true
+        - name: processedCurrency
+          length: 3
+          required: true
+        - name: paymentCookieId
+          length: 255
+        - name: linkedInvoicePaymentId
+          length: 36
+        - name: status
+          length: 50
+          required: true
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: invoice
+          from: invoiceId
+          entity: killbillInvoices
+          to: id
+          weak: true
+          target: invoicePaymentHistories
+        - name: payment
+          from: paymentId
+          entity: killbillPayments
+          to: id
+          weak: true
+          target: invoicePaymentHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoicePaymentHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoicePaymentHistories
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillInvoicePayments
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: type
+          length: 24
+          required: true
+        - name: invoiceId
+          length: 36
+          required: true
+        - name: paymentId
+          length: 36
+        - name: paymentDate
+          type: dateTime
+          required: true
+        - name: amount
+          type: decimal
+          required: true
+        - name: currency
+          length: 3
+          required: true
+        - name: processedCurrency
+          length: 3
+          required: true
+        - name: paymentCookieId
+          length: 255
+        - name: linkedInvoicePaymentId
+          length: 36
+        - name: status
+          length: 50
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: invoice
+          from: invoiceId
+          entity: killbillInvoices
+          to: id
+          weak: true
+          target: invoicePayments
+        - name: payment
+          from: paymentId
+          entity: killbillPayments
+          to: id
+          weak: true
+          target: invoicePayments
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoicePayments
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoicePayments
+      indexes:
+        - name: invoiceId
+          fields: [invoiceId]
+        - name: paymentCookieId
+          fields: [paymentCookieId]
+        - name: paymentId
+          fields: [paymentId]
+        - name: reversals
+          fields: [linkedInvoicePaymentId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillInvoiceTrackingIdHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: trackingId
+          length: 128
+          required: true
+        - name: invoiceId
+          length: 36
+          required: true
+        - name: subscriptionId
+          length: 36
+        - name: unitType
+          length: 255
+          required: true
+        - name: recordDate
+          type: date
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: subscription
+          from: subscriptionId
+          entity: killbillSubscriptions
+          to: id
+          weak: true
+          target: invoiceTrackingIdHistories
+        - name: invoice
+          from: invoiceId
+          entity: killbillInvoices
+          to: id
+          weak: true
+          target: invoiceTrackingIdHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoiceTrackingIdHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoiceTrackingIdHistories
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillInvoiceTrackingIds
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: trackingId
+          length: 128
+          required: true
+        - name: invoiceId
+          length: 36
+          required: true
+        - name: subscriptionId
+          length: 36
+        - name: unitType
+          length: 255
+          required: true
+        - name: recordDate
+          type: date
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: subscription
+          from: subscriptionId
+          entity: killbillSubscriptions
+          to: id
+          weak: true
+          target: invoiceTrackingIds
+        - name: invoice
+          from: invoiceId
+          entity: killbillInvoices
+          to: id
+          weak: true
+          target: invoiceTrackingIds
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoiceTrackingIds
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoiceTrackingIds
+      indexes:
+        - name: invoiceTrackingIdIdx
+          fields: [id]
+        - name: invoiceTrackingInvoiceIdIdx
+          fields: [invoiceId]
+        - name: invoiceTrackingTenantAccountDateIdx
+          fields: [tenantRecordId, accountRecordId, recordDate]
+    - name: killbillInvoices
+      description: The invoices of the accounts
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: invoiceDate
+          type: date
+          required: true
+        - name: targetDate
+          type: date
+        - name: currency
+          length: 3
+          required: true
+        - name: status
+          length: 15
+          required: true
+          default: '"COMMITTED"'
+        - name: migrated
+          type: boolean
+          required: true
+        - name: parentInvoice
+          type: boolean
+          required: true
+          default: 'false'
+        - name: grpId
+          length: 36
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: invoices
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: invoices
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: invoicesByAccountRecord
+      indexes:
+        - name: invoiceGrpId
+          fields: [grpId]
+        - name: account
+          fields: [accountId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillNodeInfos
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: nodeName
+          length: 50
+          required: true
+        - name: bootDate
+          type: dateTime
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: nodeInfo
+          type: text
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+      primaryKey: [recordId]
+      indexes:
+        - name: nodeNameIdx
+          fields: [nodeName]
+          unique: true
+    - name: killbillNotifications
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: className
+          length: 256
+          required: true
+        - name: eventJson
+          length: 2048
+          required: true
+        - name: userToken
+          length: 36
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: creatingOwner
+          length: 50
+          required: true
+        - name: processingOwner
+          length: 50
+        - name: processingAvailableDate
+          type: dateTime
+        - name: processingState
+          length: 14
+          default: '"AVAILABLE"'
+        - name: errorCount
+          type: integer
+          default: '0'
+        - name: searchKey1
+          type: integer
+        - name: searchKey2
+          type: integer
+        - name: queueName
+          length: 64
+          required: true
+        - name: effectiveDate
+          type: dateTime
+          required: true
+        - name: futureUserToken
+          length: 36
+      primaryKey: [recordId]
+      indexes:
+        - name: idxCompWhere
+          fields:
+            - effectiveDate
+            - processingState
+            - processingOwner
+            - processingAvailableDate
+        - name: idxGetReady
+          fields: [effectiveDate, createdDate]
+        - name: idxUpdate
+          fields: [processingState, processingOwner, processingAvailableDate]
+        - name: searchKeys
+          fields: [searchKey2, searchKey1]
+    - name: killbillNotificationsHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: className
+          length: 256
+          required: true
+        - name: eventJson
+          length: 2048
+          required: true
+        - name: userToken
+          length: 36
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: creatingOwner
+          length: 50
+          required: true
+        - name: processingOwner
+          length: 50
+        - name: processingAvailableDate
+          type: dateTime
+        - name: processingState
+          length: 14
+          default: '"AVAILABLE"'
+        - name: errorCount
+          type: integer
+          default: '0'
+        - name: searchKey1
+          type: integer
+        - name: searchKey2
+          type: integer
+        - name: queueName
+          length: 64
+          required: true
+        - name: effectiveDate
+          type: dateTime
+          required: true
+        - name: futureUserToken
+          length: 36
+      primaryKey: [recordId]
+      indexes:
+        - name: searchKeys
+          fields: [searchKey2, searchKey1]
+    - name: killbillPaymentAttemptHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: paymentMethodId
+          length: 36
+        - name: paymentExternalKey
+          length: 255
+          required: true
+        - name: transactionId
+          length: 36
+        - name: transactionExternalKey
+          length: 255
+          required: true
+        - name: transactionType
+          length: 32
+          required: true
+        - name: stateName
+          length: 32
+          required: true
+        - name: amount
+          type: decimal
+        - name: currency
+          length: 3
+        - name: pluginName
+          length: 1024
+          required: true
+        - name: pluginProperties
+          type: buffer
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: paymentAttemptHistories
+        - name: paymentMethod
+          from: paymentMethodId
+          entity: killbillPaymentMethods
+          to: id
+          weak: true
+          target: paymentAttemptHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: paymentAttemptHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: paymentAttemptHistoriesByAccountRecord
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+    - name: killbillPaymentAttempts
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: paymentMethodId
+          length: 36
+        - name: paymentExternalKey
+          length: 255
+          required: true
+        - name: transactionId
+          length: 36
+        - name: transactionExternalKey
+          length: 255
+          required: true
+        - name: transactionType
+          length: 32
+          required: true
+        - name: stateName
+          length: 32
+          required: true
+        - name: amount
+          type: decimal
+        - name: currency
+          length: 3
+        - name: pluginName
+          length: 1024
+          required: true
+        - name: pluginProperties
+          type: buffer
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: paymentAttempts
+        - name: paymentMethod
+          from: paymentMethodId
+          entity: killbillPaymentMethods
+          to: id
+          weak: true
+          target: paymentAttempts
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: paymentAttempts
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: paymentAttemptsByAccountRecord
+      indexes:
+        - name: payment
+          fields: [transactionId]
+        - name: paymentKey
+          fields: [paymentExternalKey]
+        - name: paymentState
+          fields: [stateName]
+        - name: paymentTransactionKey
+          fields: [transactionExternalKey]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillPaymentHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: paymentMethodId
+          length: 36
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: stateName
+          length: 64
+        - name: lastSuccessStateName
+          length: 64
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: paymentHistories
+        - name: paymentMethod
+          from: paymentMethodId
+          entity: killbillPaymentMethods
+          to: id
+          weak: true
+          target: paymentHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: paymentHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: paymentHistoriesByAccountRecord
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+    - name: killbillPaymentMethodHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: pluginName
+          length: 50
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: paymentMethodHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: paymentMethodHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: paymentMethodHistoriesByAccountRecord
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+    - name: killbillPaymentMethods
+      description: The payment methods of the accounts, by the plugin that handles them
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: pluginName
+          length: 50
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: paymentMethods
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: paymentMethods
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: paymentMethodsByAccountRecord
+      indexes:
+        - name: pluginName
+          fields: [pluginName]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: externalKey
+          fields: [externalKey, tenantRecordId]
+          unique: true
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillPaymentTransactionHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: attemptId
+          length: 36
+        - name: transactionExternalKey
+          length: 255
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: transactionType
+          length: 32
+          required: true
+        - name: effectiveDate
+          type: dateTime
+          required: true
+        - name: transactionStatus
+          length: 50
+          required: true
+        - name: amount
+          type: decimal
+        - name: currency
+          length: 3
+        - name: processedAmount
+          type: decimal
+        - name: processedCurrency
+          length: 3
+        - name: paymentId
+          length: 36
+          required: true
+        - name: gatewayErrorCode
+          length: 32
+        - name: gatewayErrorMsg
+          type: text
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: payment
+          from: paymentId
+          entity: killbillPayments
+          to: id
+          weak: true
+          target: paymentTransactionHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: paymentTransactionHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: paymentTransactionHistories
+      indexes:
+        - name: transactionHistoryTargetRecordId
+          fields: [targetRecordId]
+        - name: transactionHistoryTenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+    - name: killbillPaymentTransactions
+      description: The authorizations, captures, purchases, refunds and the rest of a payment, with their status
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: attemptId
+          length: 36
+        - name: transactionExternalKey
+          length: 255
+          required: true
+        - name: transactionType
+          length: 32
+          required: true
+        - name: effectiveDate
+          type: dateTime
+          required: true
+        - name: transactionStatus
+          length: 50
+          required: true
+        - name: amount
+          type: decimal
+        - name: currency
+          length: 3
+        - name: processedAmount
+          type: decimal
+        - name: processedCurrency
+          length: 3
+        - name: paymentId
+          length: 36
+          required: true
+        - name: gatewayErrorCode
+          length: 32
+        - name: gatewayErrorMsg
+          type: text
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: payment
+          from: paymentId
+          entity: killbillPayments
+          to: id
+          weak: true
+          target: paymentTransactions
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: paymentTransactions
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: paymentTransactions
+      indexes:
+        - name: transactionsKey
+          fields: [transactionExternalKey]
+        - name: transactionsPaymentId
+          fields: [paymentId]
+        - name: transactionsStatus
+          fields: [transactionStatus]
+        - name: transactionsTenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: transactionsId
+          fields: [id]
+          unique: true
+    - name: killbillPayments
+      description: The payments; what was done with each is in PaymentTransactions
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: accountId
+          length: 36
+          required: true
+        - name: paymentMethodId
+          length: 36
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: stateName
+          length: 64
+        - name: lastSuccessStateName
+          length: 64
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: account
+          from: accountId
+          entity: killbillAccounts
+          to: id
+          weak: true
+          target: payments
+        - name: paymentMethod
+          from: paymentMethodId
+          entity: killbillPaymentMethods
+          to: id
+          weak: true
+          target: payments
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: payments
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: paymentsByAccountRecord
+      indexes:
+        - name: accnt
+          fields: [accountId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: tenantRecordIdStateName
+          fields: [tenantRecordId, stateName]
+        - name: id
+          fields: [id]
+          unique: true
+        - name: key
+          fields: [externalKey, tenantRecordId]
+          unique: true
+    - name: killbillRolesPermissions
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: roleName
+          length: 128
+        - name: permission
+          length: 128
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: updatedBy
+          length: 50
+      primaryKey: [recordId]
+      indexes:
+        - name: idx
+          fields: [roleName, permission]
+    - name: killbillRolledUpUsages
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: subscriptionId
+          length: 36
+          required: true
+        - name: unitType
+          length: 255
+          required: true
+        - name: recordDate
+          type: dateTime
+          required: true
+        - name: amount
+          type: decimal
+          required: true
+        - name: trackingId
+          length: 128
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: subscription
+          from: subscriptionId
+          entity: killbillSubscriptions
+          to: id
+          weak: true
+          target: rolledUpUsages
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: rolledUpUsages
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: rolledUpUsages
+      indexes:
+        - name: accountRecordId
+          fields: [accountRecordId]
+        - name: subscriptionId
+          fields: [subscriptionId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: trackingIdSubscriptionIdTenantRecordId
+          fields: [trackingId, subscriptionId, tenantRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillServiceBroadcasts
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: serviceName
+          length: 50
+          required: true
+        - name: type
+          length: 64
+          required: true
+        - name: event
+          type: text
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+      primaryKey: [recordId]
+    - name: killbillSessions
+      description: The sessions of the users
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: startTimestamp
+          type: dateTime
+          required: true
+        - name: lastAccessTime
+          type: dateTime
+        - name: timeout
+          type: integer
+        - name: host
+          length: 100
+        - name: sessionData
+          type: buffer
+      primaryKey: [recordId]
+      indexes:
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillSubscriptionEventHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: eventType
+          length: 15
+          required: true
+        - name: userType
+          length: 25
+        - name: effectiveDate
+          type: dateTime
+          required: true
+        - name: subscriptionId
+          length: 36
+          required: true
+        - name: planName
+          length: 255
+        - name: phaseName
+          length: 255
+        - name: priceListName
+          length: 64
+        - name: billingCycleDayLocal
+          type: integer
+        - name: quantity
+          type: integer
+          default: '1'
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: subscription
+          from: subscriptionId
+          entity: killbillSubscriptions
+          to: id
+          weak: true
+          target: subscriptionEventHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: subscriptionEventHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: subscriptionEventHistories
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillSubscriptionEvents
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: eventType
+          length: 15
+          required: true
+        - name: userType
+          length: 25
+        - name: effectiveDate
+          type: dateTime
+          required: true
+        - name: subscriptionId
+          length: 36
+          required: true
+        - name: planName
+          length: 255
+        - name: phaseName
+          length: 255
+        - name: priceListName
+          length: 64
+        - name: billingCycleDayLocal
+          type: integer
+        - name: quantity
+          type: integer
+          default: '1'
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: subscription
+          from: subscriptionId
+          entity: killbillSubscriptions
+          to: id
+          weak: true
+          target: subscriptionEvents
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: subscriptionEvents
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: subscriptionEvents
+      indexes:
+        - name: idxEnt1
+          fields: [subscriptionId, isActive, effectiveDate]
+        - name: idxEnt2
+          fields: [subscriptionId, effectiveDate, createdDate, id]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillSubscriptionHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: bundleId
+          length: 36
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: category
+          length: 32
+          required: true
+        - name: startDate
+          type: dateTime
+          required: true
+        - name: bundleStartDate
+          type: dateTime
+          required: true
+        - name: chargedThroughDate
+          type: dateTime
+        - name: migrated
+          type: boolean
+          required: true
+          default: 'false'
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: bundle
+          from: bundleId
+          entity: killbillBundles
+          to: id
+          weak: true
+          target: subscriptionHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: subscriptionHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: subscriptionHistories
+      indexes:
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillSubscriptions
+      description: The subscriptions of the bundles, base or add-on; their plan is in their events
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: bundleId
+          length: 36
+          required: true
+        - name: externalKey
+          length: 255
+          required: true
+        - name: category
+          length: 32
+          required: true
+        - name: startDate
+          type: dateTime
+          required: true
+        - name: bundleStartDate
+          type: dateTime
+          required: true
+        - name: chargedThroughDate
+          type: dateTime
+        - name: migrated
+          type: boolean
+          required: true
+          default: 'false'
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: bundle
+          from: bundleId
+          entity: killbillBundles
+          to: id
+          weak: true
+          target: subscriptions
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: subscriptions
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: subscriptions
+      indexes:
+        - name: bundleId
+          fields: [bundleId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: externalKey
+          fields: [externalKey, tenantRecordId]
+          unique: true
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillTagDefinitionHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: name
+          length: 30
+          required: true
+        - name: applicableObjectTypes
+          length: 500
+        - name: description
+          length: 200
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: tagDefinitionHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: tagDefinitionHistories
+      indexes:
+        - name: id
+          fields: [id]
+        - name: name
+          fields: [name]
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+    - name: killbillTagDefinitions
+      description: The tags that can be put on the objects
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: name
+          length: 20
+          required: true
+        - name: applicableObjectTypes
+          length: 500
+        - name: description
+          length: 200
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: tagDefinitions
+      indexes:
+        - name: tenantRecordId
+          fields: [tenantRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillTagHistories
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+          required: true
+        - name: objectId
+          length: 36
+          required: true
+        - name: objectType
+          length: 30
+          required: true
+        - name: tagDefinitionId
+          length: 36
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: changeType
+          length: 6
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tagDefinition
+          from: tagDefinitionId
+          entity: killbillTagDefinitions
+          to: id
+          weak: true
+          target: tagHistories
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: tagHistories
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: tagHistories
+      indexes:
+        - name: byObject
+          fields: [objectId]
+        - name: targetRecordId
+          fields: [targetRecordId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+    - name: killbillTags
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: tagDefinitionId
+          length: 36
+          required: true
+        - name: objectId
+          length: 36
+          required: true
+        - name: objectType
+          length: 30
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdBy
+          length: 50
+          required: true
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: updatedBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+          required: true
+        - name: accountRecordId
+          type: integer
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+      primaryKey: [recordId]
+      relations:
+        - name: tagDefinition
+          from: tagDefinitionId
+          entity: killbillTagDefinitions
+          to: id
+          weak: true
+          target: tags
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: tags
+        - name: accountRecord
+          from: accountRecordId
+          entity: killbillAccounts
+          to: recordId
+          weak: true
+          target: tags
+      indexes:
+        - name: byObject
+          fields: [objectId]
+        - name: tenantAccountRecordId
+          fields: [tenantRecordId, accountRecordId]
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillTenantBroadcasts
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: targetRecordId
+          type: integer
+        - name: targetTableName
+          length: 50
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+        - name: type
+          length: 64
+          required: true
+        - name: userToken
+          length: 36
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: updatedBy
+          length: 50
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: tenantBroadcasts
+      indexes:
+        - name: key
+          fields: [tenantRecordId]
+    - name: killbillTenantKvs
+      description: The configuration of each tenant, by key
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: tenantRecordId
+          type: integer
+          required: true
+          default: '0'
+        - name: tenantKey
+          length: 255
+          required: true
+        - name: tenantValue
+          type: text
+          required: true
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: updatedBy
+          length: 50
+      primaryKey: [recordId]
+      relations:
+        - name: tenantRecord
+          from: tenantRecordId
+          entity: killbillTenants
+          to: recordId
+          weak: true
+          target: tenantKvs
+      indexes:
+        - name: tridKey
+          fields: [tenantRecordId, tenantKey]
+    - name: killbillTenants
+      description: The tenants, each with its own accounts and catalog
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: id
+          length: 36
+          required: true
+        - name: externalKey
+          length: 255
+        - name: apiKey
+          length: 128
+        - name: apiSecret
+          length: 128
+        - name: apiSalt
+          length: 128
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: updatedBy
+          length: 50
+      primaryKey: [recordId]
+      indexes:
+        - name: apiKey
+          fields: [apiKey]
+          unique: true
+        - name: id
+          fields: [id]
+          unique: true
+    - name: killbillUserRoles
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: username
+          length: 128
+        - name: roleName
+          length: 128
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: updatedBy
+          length: 50
+      primaryKey: [recordId]
+      indexes:
+        - name: idx
+          fields: [username, roleName]
+    - name: killbillUsers
+      description: The people who use Kill Bill
+      properties:
+        - name: recordId
+          type: integer
+          required: true
+          autoIncrement: true
+        - name: username
+          pii: user
+          length: 128
+        - name: password
+          length: 128
+        - name: passwordSalt
+          length: 128
+        - name: isActive
+          type: boolean
+          default: 'true'
+        - name: createdDate
+          type: dateTime
+          required: true
+        - name: createdBy
+          length: 50
+          required: true
+        - name: updatedDate
+          type: dateTime
+        - name: updatedBy
+          length: 50
+      primaryKey: [recordId]
+      indexes:
+        - name: username
+          fields: [username]
+          unique: true
+  enums: []
+infrastructure:
+  mappings:
+    - name: default
+    - name: killbill
+      entities:
+        - name: killbillAccountEmailHistories
+          mapping: AccountEmailHistories
+        - name: killbillAccountEmails
+          mapping: AccountEmails
+        - name: killbillAccountHistories
+          mapping: AccountHistories
+        - name: killbillAccounts
+          mapping: Accounts
+        - name: killbillAuditLog
+          mapping: AuditLog
+        - name: killbillBlockingStateHistories
+          mapping: BlockingStateHistories
+        - name: killbillBlockingStates
+          mapping: BlockingStates
+        - name: killbillBundleHistories
+          mapping: BundleHistories
+        - name: killbillBundles
+          mapping: Bundles
+        - name: killbillBusEvents
+          mapping: BusEvents
+        - name: killbillBusEventsHistories
+          mapping: BusEventsHistories
+        - name: killbillBusExtEvents
+          mapping: BusExtEvents
+        - name: killbillBusExtEventsHistories
+          mapping: BusExtEventsHistories
+        - name: killbillCustomFieldHistories
+          mapping: CustomFieldHistories
+        - name: killbillCustomFields
+          mapping: CustomFields
+        - name: killbillInvoiceBillingEvents
+          mapping: InvoiceBillingEvents
+        - name: killbillInvoiceHistories
+          mapping: InvoiceHistories
+        - name: killbillInvoiceItemHistories
+          mapping: InvoiceItemHistories
+        - name: killbillInvoiceItems
+          mapping: InvoiceItems
+        - name: killbillInvoiceParentChildrens
+          mapping: InvoiceParentChildrens
+        - name: killbillInvoicePaymentControlPluginAutoPayOffs
+          mapping: InvoicePaymentControlPluginAutoPayOffs
+        - name: killbillInvoicePaymentHistories
+          mapping: InvoicePaymentHistories
+        - name: killbillInvoicePayments
+          mapping: InvoicePayments
+        - name: killbillInvoiceTrackingIdHistories
+          mapping: InvoiceTrackingIdHistories
+        - name: killbillInvoiceTrackingIds
+          mapping: InvoiceTrackingIds
+        - name: killbillInvoices
+          mapping: Invoices
+        - name: killbillNodeInfos
+          mapping: NodeInfos
+        - name: killbillNotifications
+          mapping: Notifications
+        - name: killbillNotificationsHistories
+          mapping: NotificationsHistories
+        - name: killbillPaymentAttemptHistories
+          mapping: PaymentAttemptHistories
+        - name: killbillPaymentAttempts
+          mapping: PaymentAttempts
+        - name: killbillPaymentHistories
+          mapping: PaymentHistories
+        - name: killbillPaymentMethodHistories
+          mapping: PaymentMethodHistories
+        - name: killbillPaymentMethods
+          mapping: PaymentMethods
+        - name: killbillPaymentTransactionHistories
+          mapping: PaymentTransactionHistories
+        - name: killbillPaymentTransactions
+          mapping: PaymentTransactions
+        - name: killbillPayments
+          mapping: Payments
+        - name: killbillRolesPermissions
+          mapping: RolesPermissions
+        - name: killbillRolledUpUsages
+          mapping: RolledUpUsages
+        - name: killbillServiceBroadcasts
+          mapping: ServiceBroadcasts
+        - name: killbillSessions
+          mapping: Sessions
+        - name: killbillSubscriptionEventHistories
+          mapping: SubscriptionEventHistories
+        - name: killbillSubscriptionEvents
+          mapping: SubscriptionEvents
+        - name: killbillSubscriptionHistories
+          mapping: SubscriptionHistories
+        - name: killbillSubscriptions
+          mapping: Subscriptions
+        - name: killbillTagDefinitionHistories
+          mapping: TagDefinitionHistories
+        - name: killbillTagDefinitions
+          mapping: TagDefinitions
+        - name: killbillTagHistories
+          mapping: TagHistories
+        - name: killbillTags
+          mapping: Tags
+        - name: killbillTenantBroadcasts
+          mapping: TenantBroadcasts
+        - name: killbillTenantKvs
+          mapping: TenantKvs
+        - name: killbillTenants
+          mapping: Tenants
+        - name: killbillUserRoles
+          mapping: UserRoles
+        - name: killbillUsers
+          mapping: Users
+  sources:
+    - name: killbill
+      dialect: SQLjs
+      mapping: killbill
+      connection:
+        file: /workspace/killbill/v1/data/mock/killbill-0.24.0.sqlite
+      description: Kill Bill 0.24.0 — Recurring billing and payments (PostgreSQL, MySQL)
+  stages:
+    - name: default
+      sources:
+        - name: killbill
+  views:
+    # the AI agents (data-gateway's docs/AI_MCP_TOOL_WORK.md §10): every entity, the personal data masked (mark
+    # the properties with pii); each role reads only, what else it may do is the gateway's
+    - name: agents
+      description: 'What the AI agents see: every entity, the personal data masked (the properties with pii)'
+      pii: mask
+      entities:
+        - name: "*"
+      roles:
+        - name: security
+          description: 'Configures the views and their roles and protects the personal data (pii); doesn''t touch the databases'
+          entities:
+            - { name: "*", read: true }
+        - name: modeler
+          description: 'Models the domain, mappings, sources and stages and takes them to the databases (push, pull) with a preview; never what loses data'
+          entities:
+            - { name: "*", read: true }
+        - name: developer
+          description: 'Works in the workbench and the projects: queries, scripts, diagrams, functions'
+          entities:
+            - { name: "*", read: true }
+        - name: performance
+          description: 'Measures queries and tunes indexes, mappings and sources (push included)'
+          entities:
+            - { name: "*", read: true }
+        - name: analyst
+          description: 'Queries the data, the personal data masked'
+          entities:
+            - { name: "*", read: true }
+application:
+  projects:
+    - name: Killbill
+      file: projects/Killbill.yaml
